@@ -230,7 +230,7 @@ Add screenshots of:
 
 ## 👨‍💻 Author
 
-**Shivam Pandit**
+**Shivam Tiwari**
 
 GitHub: [https://github.com/ShivamPandit01-i](https://github.com/ShivamPandit01-i)
 
