@@ -7,11 +7,11 @@ import java.sql.*;
 
 public class Login extends JFrame implements ActionListener {
 
-    private JTextField     tfUsername;
+    private JTextField tfUsername;
     private JPasswordField tfPassword;
-    private JButton        btnLogin;
-    private JButton        btnExit;
-    private JCheckBox      cbShowPass;
+    private JButton btnLogin;
+    private JButton btnExit;
+    private JCheckBox cbShowPass;
 
     Login() {
         setTitle("EMS — Login");
@@ -25,14 +25,23 @@ public class Login extends JFrame implements ActionListener {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
+
                 Graphics2D g2 = (Graphics2D) g;
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                GradientPaint gp = new GradientPaint(0, 0, new Color(15, 32, 65),
-                        getWidth(), getHeight(), new Color(26, 54, 93));
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+
+                GradientPaint gp = new GradientPaint(
+                        0, 0, new Color(15, 32, 65),
+                        getWidth(), getHeight(), new Color(26, 54, 93)
+                );
+
                 g2.setPaint(gp);
                 g2.fillRect(0, 0, getWidth(), getHeight());
             }
         };
+
         bg.setLayout(null);
         bg.setBounds(0, 0, 860, 500);
         add(bg);
@@ -41,12 +50,18 @@ public class Login extends JFrame implements ActionListener {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
+
                 Graphics2D g2 = (Graphics2D) g;
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+
                 g2.setColor(new Color(255, 255, 255, 15));
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 0, 0);
             }
         };
+
         left.setLayout(null);
         left.setOpaque(false);
         left.setBounds(0, 0, 380, 500);
@@ -79,15 +94,24 @@ public class Login extends JFrame implements ActionListener {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
+
                 Graphics2D g2 = (Graphics2D) g;
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+
                 g2.setColor(new Color(255, 255, 255, 20));
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+
                 g2.setColor(new Color(255, 255, 255, 30));
                 g2.setStroke(new BasicStroke(1));
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+                g2.drawRoundRect(
+                        0, 0, getWidth() - 1, getHeight() - 1, 20, 20
+                );
             }
         };
+
         card.setLayout(null);
         card.setOpaque(false);
         card.setBounds(430, 60, 380, 380);
@@ -133,7 +157,9 @@ public class Login extends JFrame implements ActionListener {
         cbShowPass.setOpaque(false);
         cbShowPass.setBounds(30, 255, 200, 22);
         cbShowPass.addActionListener(e ->
-                tfPassword.setEchoChar(cbShowPass.isSelected() ? (char) 0 : '●')
+                tfPassword.setEchoChar(
+                        cbShowPass.isSelected() ? (char) 0 : '●'
+                )
         );
         card.add(cbShowPass);
 
@@ -141,19 +167,32 @@ public class Login extends JFrame implements ActionListener {
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g;
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                if (getModel().isPressed()) g2.setColor(new Color(30, 90, 200));
-                else if (getModel().isRollover()) g2.setColor(new Color(66, 155, 255));
-                else g2.setColor(new Color(66, 135, 245));
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+
+                if (getModel().isPressed()) {
+                    g2.setColor(new Color(30, 90, 200));
+                } else if (getModel().isRollover()) {
+                    g2.setColor(new Color(66, 155, 255));
+                } else {
+                    g2.setColor(new Color(66, 135, 245));
+                }
+
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
                 g2.setColor(Color.WHITE);
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 14));
+
                 FontMetrics fm = g2.getFontMetrics();
-                g2.drawString(getText(),
+                g2.drawString(
+                        getText(),
                         (getWidth() - fm.stringWidth(getText())) / 2,
-                        (getHeight() + fm.getAscent() - fm.getDescent()) / 2);
+                        (getHeight() + fm.getAscent() - fm.getDescent()) / 2
+                );
             }
         };
+
         btnLogin.setBounds(30, 290, 320, 44);
         btnLogin.setBorderPainted(false);
         btnLogin.setContentAreaFilled(false);
@@ -174,10 +213,14 @@ public class Login extends JFrame implements ActionListener {
         card.add(btnExit);
 
         KeyAdapter enter = new KeyAdapter() {
-            @Override public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_ENTER) btnLogin.doClick();
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    btnLogin.doClick();
+                }
             }
         };
+
         tfUsername.addKeyListener(enter);
         tfPassword.addKeyListener(enter);
 
@@ -190,39 +233,64 @@ public class Login extends JFrame implements ActionListener {
         tf.setBackground(new Color(40, 70, 120));
         tf.setCaretColor(Color.WHITE);
         tf.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(70, 110, 160), 1, true),
-                BorderFactory.createEmptyBorder(5, 12, 5, 12)));
+                BorderFactory.createLineBorder(
+                        new Color(70, 110, 160), 1, true
+                ),
+                BorderFactory.createEmptyBorder(5, 12, 5, 12)
+        ));
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == btnExit) { System.exit(0); return; }
+        if (e.getSource() == btnExit) {
+            System.exit(0);
+            return;
+        }
 
         String username = tfUsername.getText().trim();
         String password = new String(tfPassword.getPassword()).trim();
 
         if (username.isEmpty() || password.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter both Username and Password!", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter both Username and Password!",
+                    "Validation Error",
+                    JOptionPane.WARNING_MESSAGE
+            );
             return;
         }
 
         conn c = new conn();
-        try {
-            PreparedStatement ps = c.connection.prepareStatement(
-                    "SELECT * FROM login WHERE username = ? AND password = ?");
+
+        String query =
+                "SELECT * FROM login WHERE username = ? AND password = ?";
+
+        try (PreparedStatement ps = c.c.prepareStatement(query)) {
             ps.setString(1, username);
             ps.setString(2, password);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                dispose();
-                SwingUtilities.invokeLater(Main_Class::new);
-            } else {
-                JOptionPane.showMessageDialog(this, "Invalid username or password!", "Login Failed", JOptionPane.ERROR_MESSAGE);
-                tfPassword.setText("");
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    dispose();
+                    SwingUtilities.invokeLater(Main_Class::new);
+                } else {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Invalid username or password!",
+                            "Login Failed",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                    tfPassword.setText("");
+                }
             }
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Database error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Database error: " + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
         } finally {
             c.close();
         }

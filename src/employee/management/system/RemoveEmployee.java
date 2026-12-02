@@ -8,8 +8,8 @@ import java.sql.*;
 public class RemoveEmployee extends JFrame implements ActionListener {
 
     private JComboBox<String> cbEmpId;
-    private JLabel            lblName, lblPhone, lblEmail, lblDesig;
-    private JButton           btnDelete, btnBack;
+    private JLabel lblName, lblPhone, lblEmail, lblDesig;
+    private JButton btnDelete, btnBack;
 
     RemoveEmployee() {
         setTitle("EMS — Remove Employee");
@@ -51,23 +51,34 @@ public class RemoveEmployee extends JFrame implements ActionListener {
         cbEmpId.setForeground(Color.WHITE);
         cbEmpId.setBounds(230, 100, 200, 36);
         bg.add(cbEmpId);
+
+        lblName = addInfoRow(bg, "Name", 30, 155);
+        lblPhone = addInfoRow(bg, "Phone", 30, 200);
+        lblEmail = addInfoRow(bg, "Email", 30, 245);
+        lblDesig = addInfoRow(bg, "Designation", 30, 290);
+
         loadEmpIds();
-        cbEmpId.addActionListener(e -> loadDetails((String) cbEmpId.getSelectedItem()));
 
-        lblName  = addInfoRow(bg, "Name",        30, 155);
-        lblPhone = addInfoRow(bg, "Phone",        30, 200);
-        lblEmail = addInfoRow(bg, "Email",        30, 245);
-        lblDesig = addInfoRow(bg, "Designation",  30, 290);
+        cbEmpId.addActionListener(e ->
+                loadDetails((String) cbEmpId.getSelectedItem())
+        );
 
-        if (cbEmpId.getItemCount() > 0)
+        if (cbEmpId.getItemCount() > 0) {
             loadDetails((String) cbEmpId.getSelectedItem());
+        }
 
-        btnDelete = makeBtn("Delete Employee", new Color(200, 60, 50));
+        btnDelete = makeBtn(
+                "Delete Employee",
+                new Color(200, 60, 50)
+        );
         btnDelete.setBounds(130, 340, 190, 44);
         btnDelete.addActionListener(this);
         bg.add(btnDelete);
 
-        btnBack = makeBtn("← Cancel", new Color(80, 100, 130));
+        btnBack = makeBtn(
+                "← Cancel",
+                new Color(80, 100, 130)
+        );
         btnBack.setBounds(340, 340, 130, 44);
         btnBack.addActionListener(this);
         bg.add(btnBack);
@@ -77,32 +88,99 @@ public class RemoveEmployee extends JFrame implements ActionListener {
 
     private void loadEmpIds() {
         conn c = new conn();
+
         try {
-            ResultSet rs = c.statement.executeQuery("SELECT empId FROM employee ORDER BY empId");
-            while (rs.next()) cbEmpId.addItem(rs.getString("empId"));
+            if (c.c == null) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Database connection failed!",
+                        "Database Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            String query =
+                    "SELECT empId FROM employee ORDER BY empId";
+
+            try (ResultSet rs = c.s.executeQuery(query)) {
+                while (rs.next()) {
+                    cbEmpId.addItem(rs.getString("empId"));
+                }
+            }
+
+            if (cbEmpId.getItemCount() == 0) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "No employee records found!",
+                        "No Employees",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to load employee IDs!\n" + e.getMessage(),
+                    "Database Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
         } finally {
             c.close();
         }
     }
 
     private void loadDetails(String id) {
-        if (id == null || id.isEmpty()) return;
+        if (id == null || id.isEmpty()) {
+            lblName.setText("—");
+            lblPhone.setText("—");
+            lblEmail.setText("—");
+            lblDesig.setText("—");
+            return;
+        }
+
         conn c = new conn();
+
         try {
-            PreparedStatement ps = c.connection.prepareStatement(
-                    "SELECT name, phone, email, designation FROM employee WHERE empId = ?");
-            ps.setString(1, id);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                lblName .setText(rs.getString("name"));
-                lblPhone.setText(rs.getString("phone"));
-                lblEmail.setText(rs.getString("email"));
-                lblDesig.setText(rs.getString("designation"));
+            if (c.c == null) {
+                return;
             }
+
+            String query =
+                    "SELECT name, phone, email, designation "
+                    + "FROM employee WHERE empId = ?";
+
+            try (PreparedStatement ps = c.c.prepareStatement(query)) {
+                ps.setString(1, id);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        lblName.setText(rs.getString("name"));
+                        lblPhone.setText(rs.getString("phone"));
+                        lblEmail.setText(rs.getString("email"));
+                        lblDesig.setText(rs.getString("designation"));
+                    } else {
+                        lblName.setText("—");
+                        lblPhone.setText("—");
+                        lblEmail.setText("—");
+                        lblDesig.setText("—");
+                    }
+                }
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to load employee details!\n" + e.getMessage(),
+                    "Database Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
         } finally {
             c.close();
         }
@@ -110,37 +188,103 @@ public class RemoveEmployee extends JFrame implements ActionListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == btnBack) { dispose(); new Main_Class(); return; }
 
-        String id = (String) cbEmpId.getSelectedItem();
-        if (id == null || id.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please select an employee!", "No selection", JOptionPane.WARNING_MESSAGE);
+        if (e.getSource() == btnBack) {
+            dispose();
+            new Main_Class();
             return;
         }
 
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "Delete employee " + id + " (" + lblName.getText() + ")?\nThis cannot be undone!",
-                "Confirm Delete", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (confirm != JOptionPane.YES_OPTION) return;
+        String id = (String) cbEmpId.getSelectedItem();
+
+        if (id == null || id.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select an employee!",
+                    "No Selection",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Delete employee " + id
+                        + " (" + lblName.getText() + ")?\n"
+                        + "This cannot be undone!",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
 
         conn c = new conn();
+
         try {
-            PreparedStatement ps = c.connection.prepareStatement(
-                    "DELETE FROM employee WHERE empId = ?");
-            ps.setString(1, id);
-            ps.executeUpdate();
-            JOptionPane.showMessageDialog(this, "Employee deleted successfully!", "Done", JOptionPane.INFORMATION_MESSAGE);
-            dispose();
-            new Main_Class();
+            if (c.c == null) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Database connection failed!",
+                        "Database Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            String query =
+                    "DELETE FROM employee WHERE empId = ?";
+
+            int rowsAffected;
+
+            try (PreparedStatement ps = c.c.prepareStatement(query)) {
+                ps.setString(1, id);
+                rowsAffected = ps.executeUpdate();
+            }
+
+            if (rowsAffected > 0) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Employee deleted successfully!",
+                        "Done",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                dispose();
+                new Main_Class();
+
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Employee record was not found.",
+                        "Delete Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+            }
+
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Delete failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Delete failed: " + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
         } finally {
             c.close();
         }
     }
 
-    private JLabel addInfoRow(JPanel bg, String label, int x, int y) {
+    private JLabel addInfoRow(
+            JPanel bg,
+            String label,
+            int x,
+            int y) {
+
         JLabel key = new JLabel(label + ":");
         key.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         key.setForeground(new Color(130, 170, 210));
@@ -152,44 +296,85 @@ public class RemoveEmployee extends JFrame implements ActionListener {
         val.setForeground(Color.WHITE);
         val.setBounds(x + 170, y, 350, 30);
         bg.add(val);
+
         return val;
     }
 
     private JPanel buildBg(int w, int h) {
         JPanel p = new JPanel() {
-            @Override protected void paintComponent(Graphics g) {
+            @Override
+            protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
+
                 Graphics2D g2 = (Graphics2D) g;
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setPaint(new GradientPaint(0, 0, new Color(13,27,55), w, h, new Color(22,45,80)));
+
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+
+                g2.setPaint(new GradientPaint(
+                        0, 0,
+                        new Color(13, 27, 55),
+                        w, h,
+                        new Color(22, 45, 80)
+                ));
+
                 g2.fillRect(0, 0, w, h);
             }
         };
+
         p.setLayout(null);
         p.setBounds(0, 0, w, h);
+
         return p;
     }
 
     private JButton makeBtn(String text, Color color) {
         JButton btn = new JButton(text) {
-            @Override protected void paintComponent(Graphics g) {
+            @Override
+            protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g;
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(getModel().isPressed() ? color.darker()
-                        : getModel().isRollover() ? color.brighter() : color);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
+
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+
+                g2.setColor(
+                        getModel().isPressed()
+                                ? color.darker()
+                                : getModel().isRollover()
+                                ? color.brighter()
+                                : color
+                );
+
+                g2.fillRoundRect(
+                        0, 0,
+                        getWidth(), getHeight(),
+                        10, 10
+                );
+
                 g2.setColor(Color.WHITE);
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 13));
+
                 FontMetrics fm = g2.getFontMetrics();
-                g2.drawString(getText(),
-                        (getWidth()-fm.stringWidth(getText()))/2,
-                        (getHeight()+fm.getAscent()-fm.getDescent())/2);
+
+                g2.drawString(
+                        getText(),
+                        (getWidth() - fm.stringWidth(getText())) / 2,
+                        (getHeight() + fm.getAscent() - fm.getDescent()) / 2
+                );
             }
         };
+
         btn.setBorderPainted(false);
         btn.setContentAreaFilled(false);
         btn.setFocusPainted(false);
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setCursor(
+                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
+
         return btn;
     }
 
